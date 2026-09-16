@@ -1,0 +1,4 @@
+perf_results.txt
+*.log
+.DS_Store
+Thumbs.db

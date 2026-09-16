@@ -1,0 +1,807 @@
+psql:sql/01_schema.sql:12: NOTICE:  schema "lcms" does not exist, skipping
+DROP SCHEMA
+CREATE SCHEMA
+SET
+CREATE EXTENSION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+SET
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE INDEX
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+INSERT 0 9
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+SET
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE PROCEDURE
+CREATE FUNCTION
+CREATE PROCEDURE
+CREATE FUNCTION
+CREATE PROCEDURE
+CREATE PROCEDURE
+CREATE PROCEDURE
+CREATE FUNCTION
+SET
+SET
+Timing is on.
+ALTER TABLE
+Time: 0.394 ms
+ALTER TABLE
+Time: 0.287 ms
+ALTER TABLE
+Time: 0.331 ms
+ALTER TABLE
+Time: 0.322 ms
+ALTER TABLE
+Time: 0.277 ms
+INSERT 0 1
+Time: 0.543 ms
+INSERT 0 5
+Time: 0.704 ms
+INSERT 0 60
+Time: 1.080 ms
+INSERT 0 240
+Time: 2.695 ms
+INSERT 0 103240
+Time: 240.367 ms
+INSERT 0 240
+Time: 4.182 ms
+INSERT 0 3000
+Time: 33.268 ms
+INSERT 0 100000
+Time: 700.454 ms
+INSERT 0 240000
+Time: 4358.232 ms (00:04.358)
+INSERT 0 480000
+Time: 5040.360 ms (00:05.040)
+SELECT 1565
+Time: 4.650 ms
+INSERT 0 1000000
+Time: 92190.595 ms (01:32.191)
+INSERT 0 480000
+Time: 5361.239 ms (00:05.361)
+INSERT 0 240000
+Time: 3903.824 ms (00:03.904)
+INSERT 0 1500000
+Time: 3668.747 ms (00:03.669)
+ALTER TABLE
+Time: 0.923 ms
+ALTER TABLE
+Time: 0.405 ms
+ALTER TABLE
+Time: 0.323 ms
+ALTER TABLE
+Time: 0.377 ms
+ALTER TABLE
+Time: 0.290 ms
+VACUUM
+Time: 1169.474 ms (00:01.169)
+       table_name       |  rows   | total_size 
+------------------------+---------+------------
+ audit_log              | 1500000 | 193 MB
+ hearing                | 1000000 | 299 MB
+ document               |  480000 | 85 MB
+ represents             |  480000 | 39 MB
+ legal_case             |  240000 | 51 MB
+ payment                |  240000 | 41 MB
+ app_user               |  103240 | 8376 kB
+ petitioner             |  100000 | 7336 kB
+ lawyer                 |    3000 | 712 kB
+ courtroom              |     240 | 80 kB
+ judge                  |     240 | 96 kB
+ court                  |      66 | 72 kB
+ case_status_transition |       9 | 56 kB
+ petitioner_email       |       0 | 8192 bytes
+ manages                |       0 | 8192 bytes
+ appeal                 |       0 | 24 kB
+ petitioner_phone       |       0 | 8192 bytes
+ admin                  |       0 | 8192 bytes
+ verdict                |       0 | 24 kB
+ case_history           |       0 | 16 kB
+(20 rows)
+
+Time: 2.363 ms
+Time: 72.768 ms
+SET
+Time: 0.053 ms
+
+################################  BEFORE INDEXES  ################################
+
+:phase Q1. Lawyer dashboard - my hearings in the next 30 days
+                                                                        QUERY PLAN                                                                        
+----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=60.099..60.151 rows=21 loops=1)
+   Sort Key: h.scheduled_start
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=752 read=4138 written=4039
+   ->  Gather (actual time=6.228..60.118 rows=21 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=752 read=4138 written=4039
+         ->  Nested Loop (actual time=2.860..39.558 rows=10 loops=2)
+               Join Filter: (r.case_id = h.case_id)
+               Buffers: shared hit=752 read=4138 written=4039
+               ->  Nested Loop (actual time=0.086..37.143 rows=80 loops=2)
+                     Buffers: shared hit=334 read=3365 written=3279
+                     ->  Parallel Seq Scan on represents r (actual time=0.057..36.137 rows=80 loops=2)
+                           Filter: (lawyer_id = 20077)
+                           Rows Removed by Filter: 239920
+                           Buffers: shared read=3058 written=2980
+                     ->  Index Scan using legal_case_pkey on legal_case c (actual time=0.012..0.012 rows=1 loops=160)
+                           Index Cond: (case_id = r.case_id)
+                           Buffers: shared hit=334 read=307 written=299
+               ->  Index Scan using uq_hearing_no_per_case on hearing h (actual time=0.029..0.030 rows=0 loops=160)
+                     Index Cond: (case_id = c.case_id)
+                     Filter: (((status)::text = 'SCHEDULED'::text) AND (scheduled_start >= now()) AND (scheduled_start <= (now() + '30 days'::interval)))
+                     Rows Removed by Filter: 4
+                     Buffers: shared hit=418 read=773 written=760
+ Planning:
+   Buffers: shared hit=91 read=14 written=14
+ Planning Time: 0.699 ms
+ Execution Time: 60.179 ms
+(29 rows)
+
+Time: 61.326 ms
+
+:phase Q2. Pendency list - 50 oldest open cases of one court
+                                                      QUERY PLAN                                                       
+-----------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=56.846..59.876 rows=50 loops=1)
+   Buffers: shared hit=240 read=4109 written=96
+   ->  Gather Merge (actual time=56.844..59.869 rows=50 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=240 read=4109 written=96
+         ->  Sort (actual time=25.901..25.905 rows=46 loops=3)
+               Sort Key: filing_date
+               Sort Method: top-N heapsort  Memory: 30kB
+               Buffers: shared hit=240 read=4109 written=96
+               Worker 0:  Sort Method: top-N heapsort  Memory: 31kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 30kB
+               ->  Parallel Seq Scan on legal_case (actual time=0.052..25.694 rows=533 loops=3)
+                     Filter: ((court_id = 23) AND ((case_status)::text = ANY ('{FILED,IN_PROGRESS,ON_HOLD}'::text[])))
+                     Rows Removed by Filter: 79467
+                     Buffers: shared hit=164 read=4109 written=96
+ Planning:
+   Buffers: shared hit=13
+ Planning Time: 0.143 ms
+ Execution Time: 59.898 ms
+(20 rows)
+
+Time: 60.288 ms
+
+:phase Q3a. Cause list - one courtroom, one day (BETWEEN on timestamps)
+                                                                                             QUERY PLAN                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Gather Merge (actual time=98.142..98.216 rows=4 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=775 read=10665 written=96
+   ->  Sort (actual time=68.888..68.889 rows=1 loops=3)
+         Sort Key: scheduled_start
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=775 read=10665 written=96
+         Worker 0:  Sort Method: quicksort  Memory: 25kB
+         Worker 1:  Sort Method: quicksort  Memory: 25kB
+         ->  Parallel Seq Scan on hearing (actual time=66.599..68.841 rows=1 loops=3)
+               Filter: ((scheduled_start >= '2026-09-15 18:30:00+00'::timestamp with time zone) AND (scheduled_start < '2026-09-16 18:30:00+00'::timestamp with time zone) AND (courtroom_id = 57))
+               Rows Removed by Filter: 333332
+               Buffers: shared hit=699 read=10665 written=96
+ Planning Time: 0.107 ms
+ Execution Time: 98.230 ms
+(16 rows)
+
+Time: 98.642 ms
+
+:phase Q3b. Same cause list written with the range operator && -> can use the EXCLUSION constraint GiST index
+                                                                                                                QUERY PLAN                                                                                                                
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=0.098..0.099 rows=4 loops=1)
+   Sort Key: scheduled_start
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared read=8 written=8
+   ->  Bitmap Heap Scan on hearing (actual time=0.074..0.093 rows=4 loops=1)
+         Recheck Cond: ((courtroom_id = 57) AND (tstzrange(scheduled_start, scheduled_end, '[)'::text) && '["2026-09-15 18:30:00+00","2026-09-16 18:30:00+00")'::tstzrange) AND ((status)::text = ANY ('{SCHEDULED,COMPLETED}'::text[])))
+         Heap Blocks: exact=4
+         Buffers: shared read=8 written=8
+         ->  Bitmap Index Scan on excl_courtroom_no_double_booking (actual time=0.065..0.065 rows=4 loops=1)
+               Index Cond: ((courtroom_id = 57) AND (tstzrange(scheduled_start, scheduled_end, '[)'::text) && '["2026-09-15 18:30:00+00","2026-09-16 18:30:00+00")'::tstzrange))
+               Buffers: shared read=4 written=4
+ Planning:
+   Buffers: shared hit=3 read=3 written=3
+ Planning Time: 0.168 ms
+ Execution Time: 0.124 ms
+(15 rows)
+
+Time: 0.567 ms
+
+:phase Q4. Case page - hearings of one case in date order
+                                             QUERY PLAN                                             
+----------------------------------------------------------------------------------------------------
+ Sort (actual time=0.092..0.094 rows=13 loops=1)
+   Sort Key: scheduled_start
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=3 read=13 written=13
+   ->  Bitmap Heap Scan on hearing (actual time=0.019..0.087 rows=13 loops=1)
+         Recheck Cond: (case_id = 100014)
+         Heap Blocks: exact=13
+         Buffers: shared hit=3 read=13 written=13
+         ->  Bitmap Index Scan on uq_hearing_no_per_case (actual time=0.008..0.008 rows=13 loops=1)
+               Index Cond: (case_id = 100014)
+               Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.085 ms
+ Execution Time: 0.102 ms
+(15 rows)
+
+Time: 0.266 ms
+
+:phase Q5. Case page - documents of one case
+                                   QUERY PLAN                                    
+---------------------------------------------------------------------------------
+ Gather (actual time=25.296..71.507 rows=2 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared read=5455 written=32
+   ->  Parallel Seq Scan on document (actual time=21.615..35.568 rows=1 loops=3)
+         Filter: ((NOT is_deleted) AND (case_id = 100014))
+         Rows Removed by Filter: 159999
+         Buffers: shared read=5455 written=32
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.088 ms
+ Execution Time: 71.519 ms
+(12 rows)
+
+Time: 71.800 ms
+
+:phase Q6. Collections queue - 100 most overdue unpaid invoices
+                                           QUERY PLAN                                           
+------------------------------------------------------------------------------------------------
+ Limit (actual time=79.455..82.644 rows=100 loops=1)
+   Buffers: shared hit=76 read=3158 written=3122
+   ->  Gather Merge (actual time=79.453..82.634 rows=100 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=76 read=3158 written=3122
+         ->  Sort (actual time=48.152..48.158 rows=88 loops=3)
+               Sort Key: due_date
+               Sort Method: top-N heapsort  Memory: 32kB
+               Buffers: shared hit=76 read=3158 written=3122
+               Worker 0:  Sort Method: top-N heapsort  Memory: 32kB
+               Worker 1:  Sort Method: top-N heapsort  Memory: 33kB
+               ->  Parallel Seq Scan on payment (actual time=0.899..43.789 rows=8000 loops=3)
+                     Filter: (((status)::text = 'PENDING'::text) AND (due_date < CURRENT_DATE))
+                     Rows Removed by Filter: 72000
+                     Buffers: shared read=3158 written=3122
+ Planning:
+   Buffers: shared hit=19
+ Planning Time: 0.137 ms
+ Execution Time: 82.669 ms
+(20 rows)
+
+Time: 83.107 ms
+
+:phase Q7. Search people by name prefix (case-insensitive)
+                            QUERY PLAN                             
+-------------------------------------------------------------------
+ Seq Scan on app_user (actual time=1.261..34.969 rows=278 loops=1)
+   Filter: (lower((full_name)::text) ~~ 'geeta rana 5%'::text)
+   Rows Removed by Filter: 102962
+   Buffers: shared read=759 written=759
+ Planning:
+   Buffers: shared hit=10
+ Planning Time: 0.067 ms
+ Execution Time: 34.994 ms
+(8 rows)
+
+Time: 35.367 ms
+
+:phase Q8a. Cases filed in March 2025 - NON-sargable (function on the column)
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=82.015..83.495 rows=1 loops=1)
+   Buffers: shared hit=254 read=4013 written=32
+   ->  Gather (actual time=78.624..83.483 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=254 read=4013 written=32
+         ->  Partial Aggregate (actual time=46.199..46.199 rows=1 loops=3)
+               Buffers: shared hit=254 read=4013 written=32
+               ->  Parallel Seq Scan on legal_case (actual time=0.031..46.085 rows=1013 loops=3)
+                     Filter: ((EXTRACT(year FROM filing_date) = '2025'::numeric) AND (EXTRACT(month FROM filing_date) = '3'::numeric))
+                     Rows Removed by Filter: 78987
+                     Buffers: shared hit=254 read=4013 written=32
+ Planning:
+   Buffers: shared hit=7
+ Planning Time: 0.096 ms
+ Execution Time: 83.519 ms
+(16 rows)
+
+Time: 84.003 ms
+
+:phase Q8b. Same question - sargable range predicate
+                                                QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=56.106..58.074 rows=1 loops=1)
+   Buffers: shared hit=350 read=3917 written=61
+   ->  Gather (actual time=56.098..58.068 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=350 read=3917 written=61
+         ->  Partial Aggregate (actual time=26.001..26.001 rows=1 loops=3)
+               Buffers: shared hit=350 read=3917 written=61
+               ->  Parallel Seq Scan on legal_case (actual time=0.024..25.897 rows=1013 loops=3)
+                     Filter: ((filing_date >= '2025-03-01'::date) AND (filing_date < '2025-04-01'::date))
+                     Rows Removed by Filter: 78987
+                     Buffers: shared hit=350 read=3917 written=61
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.094 ms
+ Execution Time: 58.096 ms
+(16 rows)
+
+Time: 58.450 ms
+
+:phase Q9. Audit trail - everything changed in one hour
+                                                                               QUERY PLAN                                                                               
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=162.051..164.050 rows=1 loops=1)
+   Buffers: shared hit=3986 read=16537 written=96
+   ->  Gather (actual time=159.484..164.040 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=3986 read=16537 written=96
+         ->  Partial Aggregate (actual time=128.660..128.662 rows=1 loops=3)
+               Buffers: shared hit=3986 read=16537 written=96
+               ->  Parallel Seq Scan on audit_log (actual time=105.340..128.655 rows=20 loops=3)
+                     Filter: ((changed_at >= '2024-06-01 04:30:00+00'::timestamp with time zone) AND (changed_at < '2024-06-01 05:30:00+00'::timestamp with time zone))
+                     Rows Removed by Filter: 499980
+                     Buffers: shared hit=3986 read=16537 written=96
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.128 ms
+ Execution Time: 164.073 ms
+(16 rows)
+
+Time: 164.470 ms
+
+:phase Q10. Judge workload - open cases per judge in one court
+                                           QUERY PLAN                                            
+-------------------------------------------------------------------------------------------------
+ GroupAggregate (actual time=38.223..38.378 rows=4 loops=1)
+   Group Key: j.judge_id
+   Buffers: shared hit=446 read=3823 written=4
+   ->  Sort (actual time=38.157..38.242 rows=1600 loops=1)
+         Sort Key: j.judge_id
+         Sort Method: quicksort  Memory: 99kB
+         Buffers: shared hit=446 read=3823 written=4
+         ->  Hash Right Join (actual time=0.128..37.882 rows=1600 loops=1)
+               Hash Cond: (c.judge_id = j.judge_id)
+               Buffers: shared hit=446 read=3823 written=4
+               ->  Seq Scan on legal_case c (actual time=0.015..31.039 rows=72000 loops=1)
+                     Filter: ((case_status)::text = ANY ('{FILED,IN_PROGRESS,ON_HOLD}'::text[]))
+                     Rows Removed by Filter: 168000
+                     Buffers: shared hit=446 read=3821 written=4
+               ->  Hash (actual time=0.105..0.106 rows=4 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared read=2
+                     ->  Seq Scan on judge j (actual time=0.092..0.102 rows=4 loops=1)
+                           Filter: (court_id = 23)
+                           Rows Removed by Filter: 236
+                           Buffers: shared read=2
+ Planning:
+   Buffers: shared hit=23 read=2 written=1
+ Planning Time: 0.244 ms
+ Execution Time: 38.408 ms
+(25 rows)
+
+Time: 39.059 ms
+
+################################  CREATING INDEXES  ##############################
+SET
+Time: 0.062 ms
+CREATE INDEX
+Time: 101.360 ms
+CREATE INDEX
+Time: 196.411 ms
+CREATE INDEX
+Time: 139.215 ms
+CREATE INDEX
+Time: 142.839 ms
+CREATE INDEX
+Time: 305.565 ms
+CREATE INDEX
+Time: 867.666 ms
+CREATE INDEX
+Time: 775.296 ms
+CREATE INDEX
+Time: 766.803 ms
+CREATE INDEX
+Time: 142.364 ms
+CREATE INDEX
+Time: 206.836 ms
+CREATE INDEX
+Time: 95.288 ms
+CREATE INDEX
+Time: 40.715 ms
+CREATE INDEX
+Time: 52.325 ms
+CREATE INDEX
+Time: 0.843 ms
+CREATE INDEX
+Time: 0.736 ms
+CREATE INDEX
+Time: 0.710 ms
+CREATE INDEX
+Time: 1.047 ms
+CREATE INDEX
+Time: 90.627 ms
+CREATE INDEX
+Time: 206.948 ms
+CREATE INDEX
+Time: 2622.046 ms (00:02.622)
+ANALYZE
+Time: 776.505 ms
+
+################################  AFTER INDEXES  #################################
+
+:phase Q1. Lawyer dashboard - my hearings in the next 30 days
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=4.208..4.212 rows=21 loops=1)
+   Sort Key: h.scheduled_start
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=322 read=35
+   ->  Nested Loop (actual time=0.178..4.198 rows=21 loops=1)
+         Buffers: shared hit=322 read=35
+         ->  Hash Join (actual time=0.172..4.118 rows=21 loops=1)
+               Hash Cond: (h.case_id = r.case_id)
+               Buffers: shared hit=238 read=35
+               ->  Index Scan using idx_hearing_upcoming on hearing h (actual time=0.014..2.420 rows=21840 loops=1)
+                     Index Cond: ((scheduled_start >= now()) AND (scheduled_start <= (now() + '30 days'::interval)))
+                     Buffers: shared hit=237 read=32
+               ->  Hash (actual time=0.048..0.049 rows=160 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 14kB
+                     Buffers: shared hit=1 read=3
+                     ->  Index Only Scan using idx_represents_lawyer on represents r (actual time=0.018..0.030 rows=160 loops=1)
+                           Index Cond: (lawyer_id = 20077)
+                           Heap Fetches: 0
+                           Buffers: shared hit=1 read=3
+         ->  Index Scan using legal_case_pkey on legal_case c (actual time=0.003..0.003 rows=1 loops=21)
+               Index Cond: (case_id = h.case_id)
+               Buffers: shared hit=84
+ Planning:
+   Buffers: shared hit=127 read=14
+ Planning Time: 1.270 ms
+ Execution Time: 4.243 ms
+(26 rows)
+
+Time: 5.822 ms
+
+:phase Q2. Pendency list - 50 oldest open cases of one court
+                                                  QUERY PLAN                                                   
+---------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.019..0.183 rows=50 loops=1)
+   Buffers: shared hit=9 read=43
+   ->  Index Scan using idx_case_open_by_court_filing on legal_case (actual time=0.019..0.176 rows=50 loops=1)
+         Index Cond: (court_id = 23)
+         Buffers: shared hit=9 read=43
+ Planning:
+   Buffers: shared hit=18
+ Planning Time: 0.124 ms
+ Execution Time: 0.193 ms
+(9 rows)
+
+Time: 0.443 ms
+
+:phase Q3a. Cause list - one courtroom, one day (BETWEEN on timestamps)
+                                                                                         QUERY PLAN                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_hearing_room_start on hearing (actual time=0.021..0.024 rows=4 loops=1)
+   Index Cond: ((courtroom_id = 57) AND (scheduled_start >= '2026-09-15 18:30:00+00'::timestamp with time zone) AND (scheduled_start < '2026-09-16 18:30:00+00'::timestamp with time zone))
+   Buffers: shared hit=4 read=3
+ Planning Time: 0.083 ms
+ Execution Time: 0.058 ms
+(5 rows)
+
+Time: 0.295 ms
+
+:phase Q3b. Same cause list written with the range operator && -> can use the EXCLUSION constraint GiST index
+                                                                                                                QUERY PLAN                                                                                                                
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=0.054..0.055 rows=4 loops=1)
+   Sort Key: scheduled_start
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=8
+   ->  Bitmap Heap Scan on hearing (actual time=0.048..0.050 rows=4 loops=1)
+         Recheck Cond: ((courtroom_id = 57) AND (tstzrange(scheduled_start, scheduled_end, '[)'::text) && '["2026-09-15 18:30:00+00","2026-09-16 18:30:00+00")'::tstzrange) AND ((status)::text = ANY ('{SCHEDULED,COMPLETED}'::text[])))
+         Heap Blocks: exact=4
+         Buffers: shared hit=8
+         ->  Bitmap Index Scan on excl_courtroom_no_double_booking (actual time=0.044..0.044 rows=4 loops=1)
+               Index Cond: ((courtroom_id = 57) AND (tstzrange(scheduled_start, scheduled_end, '[)'::text) && '["2026-09-15 18:30:00+00","2026-09-16 18:30:00+00")'::tstzrange))
+               Buffers: shared hit=4
+ Planning Time: 0.082 ms
+ Execution Time: 0.076 ms
+(13 rows)
+
+Time: 0.276 ms
+
+:phase Q4. Case page - hearings of one case in date order
+                                             QUERY PLAN                                             
+----------------------------------------------------------------------------------------------------
+ Sort (actual time=0.032..0.033 rows=13 loops=1)
+   Sort Key: scheduled_start
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=14 read=2
+   ->  Bitmap Heap Scan on hearing (actual time=0.016..0.028 rows=13 loops=1)
+         Recheck Cond: (case_id = 100014)
+         Heap Blocks: exact=13
+         Buffers: shared hit=14 read=2
+         ->  Bitmap Index Scan on idx_hearing_case_start (actual time=0.013..0.013 rows=13 loops=1)
+               Index Cond: (case_id = 100014)
+               Buffers: shared hit=1 read=2
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.039 ms
+ Execution Time: 0.039 ms
+(15 rows)
+
+Time: 0.147 ms
+
+:phase Q5. Case page - documents of one case
+                                        QUERY PLAN                                        
+------------------------------------------------------------------------------------------
+ Index Scan using idx_document_case on document (actual time=0.019..0.024 rows=2 loops=1)
+   Index Cond: (case_id = 100014)
+   Buffers: shared read=5
+ Planning:
+   Buffers: shared hit=14 read=1
+ Planning Time: 0.060 ms
+ Execution Time: 0.028 ms
+(7 rows)
+
+Time: 0.133 ms
+
+:phase Q6. Collections queue - 100 most overdue unpaid invoices
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.015..0.127 rows=100 loops=1)
+   Buffers: shared hit=100 read=2
+   ->  Index Scan using idx_payment_pending_due on payment (actual time=0.014..0.118 rows=100 loops=1)
+         Index Cond: (due_date < CURRENT_DATE)
+         Buffers: shared hit=100 read=2
+ Planning:
+   Buffers: shared hit=31 read=3
+ Planning Time: 0.133 ms
+ Execution Time: 0.136 ms
+(9 rows)
+
+Time: 0.369 ms
+
+:phase Q7. Search people by name prefix (case-insensitive)
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_app_user_name_lower on app_user (actual time=0.020..0.231 rows=278 loops=1)
+   Index Cond: ((lower((full_name)::text) ~>=~ 'geeta rana 5'::text) AND (lower((full_name)::text) ~<~ 'geeta rana 6'::text))
+   Filter: (lower((full_name)::text) ~~ 'geeta rana 5%'::text)
+   Buffers: shared hit=121 read=5
+ Planning:
+   Buffers: shared hit=47 read=2
+ Planning Time: 0.137 ms
+ Execution Time: 0.248 ms
+(8 rows)
+
+Time: 0.469 ms
+
+:phase Q8a. Cases filed in March 2025 - NON-sargable (function on the column)
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=61.403..63.524 rows=1 loops=1)
+   Buffers: shared hit=3 read=205
+   ->  Gather (actual time=61.309..63.519 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=3 read=205
+         ->  Partial Aggregate (actual time=29.511..29.511 rows=1 loops=3)
+               Buffers: shared hit=3 read=205
+               ->  Parallel Index Only Scan using idx_case_filing_date on legal_case (actual time=22.701..29.456 rows=1013 loops=3)
+                     Filter: ((EXTRACT(year FROM filing_date) = '2025'::numeric) AND (EXTRACT(month FROM filing_date) = '3'::numeric))
+                     Rows Removed by Filter: 78987
+                     Heap Fetches: 0
+                     Buffers: shared hit=3 read=205
+ Planning Time: 0.083 ms
+ Execution Time: 63.544 ms
+(15 rows)
+
+Time: 63.792 ms
+
+:phase Q8b. Same question - sargable range predicate
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.394..0.395 rows=1 loops=1)
+   Buffers: shared hit=5
+   ->  Index Only Scan using idx_case_filing_date on legal_case (actual time=0.011..0.230 rows=3038 loops=1)
+         Index Cond: ((filing_date >= '2025-03-01'::date) AND (filing_date < '2025-04-01'::date))
+         Heap Fetches: 0
+         Buffers: shared hit=5
+ Planning Time: 0.073 ms
+ Execution Time: 0.406 ms
+(8 rows)
+
+Time: 0.601 ms
+
+:phase Q9. Audit trail - everything changed in one hour
+                                                                              QUERY PLAN                                                                              
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=1.298..1.299 rows=1 loops=1)
+   Buffers: shared hit=5 read=128
+   ->  Bitmap Heap Scan on audit_log (actual time=0.768..1.293 rows=60 loops=1)
+         Recheck Cond: ((changed_at >= '2024-06-01 04:30:00+00'::timestamp with time zone) AND (changed_at < '2024-06-01 05:30:00+00'::timestamp with time zone))
+         Rows Removed by Index Recheck: 9284
+         Heap Blocks: lossy=128
+         Buffers: shared hit=5 read=128
+         ->  Bitmap Index Scan on brin_audit_log_changed_at (actual time=0.034..0.034 rows=1280 loops=1)
+               Index Cond: ((changed_at >= '2024-06-01 04:30:00+00'::timestamp with time zone) AND (changed_at < '2024-06-01 05:30:00+00'::timestamp with time zone))
+               Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=15 read=1
+ Planning Time: 0.097 ms
+ Execution Time: 1.314 ms
+(14 rows)
+
+Time: 1.547 ms
+
+:phase Q10. Judge workload - open cases per judge in one court
+                                                            QUERY PLAN                                                             
+-----------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate (actual time=1.562..5.679 rows=4 loops=1)
+   Group Key: j.judge_id
+   Buffers: shared hit=393 read=1246
+   ->  Nested Loop Left Join (actual time=0.092..5.478 rows=1600 loops=1)
+         Buffers: shared hit=393 read=1246
+         ->  Index Scan using judge_pkey on judge j (actual time=0.009..0.033 rows=4 loops=1)
+               Filter: (court_id = 23)
+               Rows Removed by Filter: 236
+               Buffers: shared hit=3
+         ->  Bitmap Heap Scan on legal_case c (actual time=0.086..1.300 rows=400 loops=4)
+               Recheck Cond: ((judge_id = j.judge_id) AND ((case_status)::text = ANY ('{FILED,IN_PROGRESS,ON_HOLD}'::text[])))
+               Heap Blocks: exact=1600
+               Buffers: shared hit=390 read=1246
+               ->  Bitmap Index Scan on idx_case_judge_status (actual time=0.034..0.034 rows=400 loops=4)
+                     Index Cond: ((judge_id = j.judge_id) AND ((case_status)::text = ANY ('{FILED,IN_PROGRESS,ON_HOLD}'::text[])))
+                     Buffers: shared hit=32 read=4
+ Planning:
+   Buffers: shared hit=20 read=6
+ Planning Time: 0.270 ms
+ Execution Time: 5.701 ms
+(20 rows)
+
+Time: 6.218 ms
+
+=== Index sizes: B-tree vs BRIN on the same 1.5M-row audit_log.changed_at column ===
+CREATE INDEX
+Time: 642.216 ms
+             index_name             |  size   
+------------------------------------+---------
+ btree_audit_log_changed_at_compare | 32 MB
+ idx_hearing_room_start             | 30 MB
+ idx_case_filing_date               | 1648 kB
+ idx_case_open_by_court_filing      | 1592 kB
+ idx_hearing_upcoming               | 192 kB
+ brin_audit_log_changed_at          | 24 kB
+(6 rows)
+
+Time: 1.500 ms
+DROP INDEX
+Time: 2.302 ms
+
+=== Write cost of indexes: insert the same 200,000 rows into a table without / with 4 secondary indexes ===
+SELECT 200000
+Time: 50.786 ms
+SELECT 0
+Time: 1.928 ms
+SELECT 0
+Time: 1.186 ms
+CREATE INDEX
+Time: 0.742 ms
+CREATE INDEX
+Time: 0.629 ms
+CREATE INDEX
+Time: 0.741 ms
+CREATE INDEX
+Time: 2.064 ms
+without secondary indexes:
+INSERT 0 200000
+Time: 54.288 ms
+with 4 secondary indexes:
+INSERT 0 200000
+Time: 962.879 ms
+DONE
