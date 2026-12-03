@@ -1,0 +1,8 @@
+fastapi==0.165.0
+uvicorn==0.54.0
+httpx==0.29.0
+psycopg[binary]==3.3.9
+sqlglot==30.37.0
+pydantic==2.13.5
+# tests only
+pytest==9.1.1

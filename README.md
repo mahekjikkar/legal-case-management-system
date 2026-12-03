@@ -2,10 +2,11 @@
 
 A PostgreSQL database for managing court cases, hearings, verdicts, appeals, documents and payments, where **the business rules of a legal workflow are enforced by the database itself**.
 
-It began as a second-year DBMS course project (ER model, BCNF schema; preserved in [`v1-course-project/`](v1-course-project/)). Version 2 extends it into an engineering project: constraints, triggers, stored procedures, transactions, views, materialized views, analytical SQL, indexing and measured query optimization. **No frontend, no backend: pure SQL.**
+It began as a second-year DBMS course project (ER model, BCNF schema; preserved in [`v1-course-project/`](v1-course-project/)). Version 2 extends it into an engineering project: constraints, triggers, stored procedures, transactions, views, materialized views, analytical SQL, indexing and measured query optimization, all in pure SQL. Version 3 adds an optional **natural-language query assistant** on top: ask a question in English, an LLM writes the SQL, and a guard plus a read-only database role decide whether it runs.
 
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
 ![Tests](https://img.shields.io/badge/SQL%20tests-51%20passing-brightgreen)
+![Assistant tests](https://img.shields.io/badge/assistant%20tests-74%20passing-brightgreen)
 
 ---
 
@@ -21,6 +22,7 @@ It began as a second-year DBMS course project (ER model, BCNF schema; preserved 
 - **Reporting**: 7 views (incl. the daily *cause list*), 4 materialized views with concurrent refresh, 20 analytical reports using window functions, CTEs, recursion, `ROLLUP`, percentiles.
 - **Performance lab on 1M hearings / 4M rows**: `EXPLAIN ANALYZE` before vs after indexing, e.g. cause list **98 ms → 0.06 ms**, audit search **164 ms → 1.3 ms** with a BRIN index **1,300× smaller** than a B-tree.
 - **51 automated tests** that run in a rolled-back transaction.
+- **Natural-language query assistant (v3)**: FastAPI + LLM text-to-SQL with an AST-based SQL guard and a least-privilege PostgreSQL role (read-only, column-level grants hiding contact data, statement timeout). One self-repair retry, validated charts, 74 tests and a 20-question accuracy eval. [Details](docs/11_query_assistant.md).
 
 ## Quick start
 
@@ -58,6 +60,16 @@ psql -d legal_cms_perf -f sql/11_performance_lab.sql > perf_results.txt
 
 > The seed data is generated relative to the day you run it (so there are always upcoming hearings), so report numbers vary slightly between runs.
 
+## Query assistant (optional)
+
+```bash
+cp assistant/.env.example assistant/.env   # add a free LLM API key
+docker compose up --build                  # then open http://localhost:8000
+```
+Setup without Docker, free deployment and tests: [assistant/README.md](assistant/README.md). Design and security model: [docs/11_query_assistant.md](docs/11_query_assistant.md).
+
+<!-- Add a screenshot or GIF of the live demo here, e.g. ![demo](docs/assistant-demo.png) -->
+
 ## Repository structure
 
 ```
@@ -74,7 +86,14 @@ psql -d legal_cms_perf -f sql/11_performance_lab.sql > perf_results.txt
 │   ├── 09_analytics.sql            20 analytical reports
 │   ├── 10_indexes.sql              indexing strategy
 │   ├── 11_performance_lab.sql      bulk data + EXPLAIN ANALYZE before/after
-│   └── perf_queries.sql            benchmark queries used by the lab
+│   ├── perf_queries.sql            benchmark queries used by the lab
+│   └── 12_assistant_role.sql       least-privilege read-only role for the query assistant
+├── assistant/                      v3: natural-language query assistant (FastAPI + LLM)
+│   ├── app/                        guard, executor, prompt, service, API
+│   ├── static/                     web UI (Chart.js)
+│   ├── tests/                      74 tests: guard, pipeline, database role, API
+│   └── eval/                       20-question accuracy evaluation
+├── docker-compose.yml              database + assistant in one command
 ├── tests/
 │   ├── test_business_rules.sql     51 automated tests
 │   └── concurrency_demo.sh         two-session race condition demo
@@ -96,6 +115,7 @@ psql -d legal_cms_perf -f sql/11_performance_lab.sql > perf_results.txt
 | 08 | [Analytical SQL](docs/08_analytical_sql.md) | 20 reports and the techniques behind them |
 | 09 | [Indexing & performance](docs/09_indexing_and_performance.md) | reading EXPLAIN ANALYZE, measured before/after, optimization lessons |
 | 10 | [Advanced SQL guide](docs/10_advanced_sql_guide.md) | CTEs, recursion, window functions, LATERAL, EXISTS, … with project examples |
+| 11 | [Query assistant](docs/11_query_assistant.md) | LLM text-to-SQL, the two safety layers, evaluation, interview questions |
 | – | [Interview guide](docs/interview_guide.md) | project pitch and likely questions |
 
 ## Data model at a glance
@@ -138,3 +158,4 @@ Details and plans: [docs/09_indexing_and_performance.md](docs/09_indexing_and_pe
 ## Version history
 - **v1:** DBMS course project (team G4-T15): ER model, relational schema normalized to BCNF, DDL, sample data and queries. See [`v1-course-project/`](v1-course-project/).
 - **v2:** independent extension: a runnable PostgreSQL implementation with enforced business rules, procedures, analytics, performance engineering and tests.
+- **v3:** natural-language query assistant: LLM text-to-SQL behind an AST guard and a least-privilege read-only role, with a web UI, Docker setup, tests and an accuracy evaluation.

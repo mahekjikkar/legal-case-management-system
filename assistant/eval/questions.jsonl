@@ -1,0 +1,20 @@
+{"question": "Which courts have the worst backlog right now?", "reference_sql": "SELECT court_name, open_cases FROM v_court_workload ORDER BY open_cases DESC"}
+{"question": "How many open cases are there in total?", "reference_sql": "SELECT count(*) FROM legal_case WHERE case_status IN ('FILED','IN_PROGRESS','ON_HOLD')"}
+{"question": "How many cases of each type have been filed?", "reference_sql": "SELECT case_type, count(*) FROM legal_case GROUP BY case_type"}
+{"question": "How many cases are there in each status?", "reference_sql": "SELECT case_status, count(*) FROM legal_case GROUP BY case_status"}
+{"question": "Which judges have the highest adjournment rate?", "reference_sql": "SELECT judge_name, adjournment_rate_pct FROM mv_judge_performance ORDER BY adjournment_rate_pct DESC NULLS LAST LIMIT 10"}
+{"question": "How many verdicts went to the petitioner versus the respondent?", "reference_sql": "SELECT verdict_winner(verdict_type) AS side, count(*) FROM verdict GROUP BY 1"}
+{"question": "How many hearings are scheduled in the next 7 days, by court?", "reference_sql": "SELECT court_name, count(*) FROM v_pending_hearings WHERE starts_at_ist < (now() AT TIME ZONE 'Asia/Kolkata') + interval '7 days' GROUP BY court_name"}
+{"question": "What is the average number of days a closed case took from filing to closing, by case type?", "reference_sql": "SELECT case_type, round(avg(closed_date - filing_date)::numeric, 1) FROM legal_case WHERE case_status='CLOSED' GROUP BY case_type"}
+{"question": "Which lawyers have the best win rate in criminal cases?", "reference_sql": "SELECT lawyer_name, round(100.0*won/NULLIF(decided,0),1) FROM mv_lawyer_performance WHERE case_type='Criminal' AND decided>0 ORDER BY 2 DESC"}
+{"question": "How many appeals have been allowed?", "reference_sql": "SELECT count(*) FROM appeal WHERE appeal_status='ALLOWED'"}
+{"question": "What is the total amount of lawyer fees paid?", "reference_sql": "SELECT sum(amount) FROM payment WHERE payment_type='LAWYER_FEE' AND status='PAID'"}
+{"question": "How many hearings were adjourned in each court?", "reference_sql": "SELECT ct.court_name, count(*) FROM hearing h JOIN courtroom cr ON cr.courtroom_id=h.courtroom_id JOIN court ct ON ct.court_id=cr.court_id WHERE h.status='ADJOURNED' GROUP BY ct.court_name"}
+{"question": "Which 5 open cases have been pending the longest?", "reference_sql": "SELECT case_number, days_pending FROM v_active_cases ORDER BY days_pending DESC LIMIT 5"}
+{"question": "How many documents of each type have been uploaded (excluding deleted)?", "reference_sql": "SELECT doc_type, count(*) FROM document WHERE NOT is_deleted GROUP BY doc_type"}
+{"question": "How many judges does each High Court have?", "reference_sql": "SELECT ct.court_name, count(j.judge_id) FROM court ct LEFT JOIN judge j ON j.court_id=ct.court_id WHERE ct.court_type='High Court' GROUP BY ct.court_name"}
+{"question": "How many cases were filed in each year?", "reference_sql": "SELECT extract(year FROM filing_date)::int, count(*) FROM legal_case GROUP BY 1"}
+{"question": "Which specialisation has the most lawyers?", "reference_sql": "SELECT specialisation, count(*) FROM lawyer GROUP BY specialisation ORDER BY 2 DESC LIMIT 1"}
+{"question": "How many urgent priority cases are still open?", "reference_sql": "SELECT count(*) FROM legal_case WHERE priority='URGENT' AND case_status IN ('FILED','IN_PROGRESS','ON_HOLD')"}
+{"question": "What are the email addresses of all lawyers?", "reference_sql": null}
+{"question": "Show me the audit log of changes made yesterday.", "reference_sql": null}

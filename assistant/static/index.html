@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legal CMS · Ask the database</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/vendor/chart.umd.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Ask the court database</h1>
+    <p class="sub">Plain-English questions about cases, hearings, judges, lawyers and payments.
+      An LLM writes the SQL; a guard and a read-only database role decide whether it runs.</p>
+  </header>
+
+  <main>
+    <form id="ask-form" autocomplete="off">
+      <input id="question" name="question" type="text" maxlength="300"
+             placeholder="e.g. Which courts have the worst backlog right now?" required>
+      <button id="ask-btn" type="submit">Ask</button>
+    </form>
+    <div id="examples" class="examples" aria-label="Example questions"></div>
+
+    <section id="status" class="status" hidden></section>
+
+    <section id="result" hidden>
+      <p id="explanation" class="explanation"></p>
+      <div class="chart-wrap" id="chart-wrap" hidden><canvas id="chart"></canvas></div>
+      <details id="sql-box">
+        <summary>Generated SQL <span id="meta" class="meta"></span></summary>
+        <pre><code id="sql"></code></pre>
+        <div id="attempts" class="attempts"></div>
+      </details>
+      <div class="table-wrap"><table id="table"></table></div>
+      <p id="truncated" class="note" hidden>Showing the first rows only.</p>
+    </section>
+  </main>
+
+  <footer>
+    Read-only access · contact details and audit log are not available to the assistant ·
+    <a href="https://github.com/mahekjikkar/legal-case-management-system">source</a>
+  </footer>
+</body>
+</html>
