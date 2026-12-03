@@ -68,7 +68,13 @@ docker compose up --build                  # then open http://localhost:8000
 ```
 Setup without Docker, free deployment and tests: [assistant/README.md](assistant/README.md). Design and security model: [docs/11_query_assistant.md](docs/11_query_assistant.md).
 
-<!-- Add a screenshot or GIF of the live demo here, e.g. ![demo](docs/assistant-demo.png) -->
+**Ask a question, see the SQL, the chart and the table:**
+
+![Query assistant: courts with the largest backlog](docs/assistant-demo.png)
+
+| Trends over time become line charts | Private data is refused |
+|---|---|
+| ![Cases filed and disposed per month](docs/assistant-trend.png) | ![Request for lawyers' phone numbers is refused](docs/assistant-refusal.png) |
 
 ## Repository structure
 
