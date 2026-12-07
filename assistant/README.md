@@ -83,6 +83,7 @@ python -m eval.run_eval                                     # accuracy with the 
 | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | required | LLM provider |
 | `LLM_REASONING_EFFORT` | empty | `low` or `minimal` makes thinking models (Gemini 3) answer much faster |
 | `LLM_TIMEOUT_S` | 90 | seconds to wait for the LLM |
+| `LLM_FORCE_IPV4` | 0 | `1` uses IPv4 only for LLM calls; fixes `ConnectError` on networks with broken IPv6 |
 | `MAX_ROWS` | 200 | rows returned per answer |
 | `STATEMENT_TIMEOUT_MS` | 3000 | per-query time limit (the role's hard ceiling is 5 s) |
 | `MAX_ATTEMPTS` | 2 | first try + one self-repair |

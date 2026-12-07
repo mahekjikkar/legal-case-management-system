@@ -33,6 +33,8 @@ class Settings:
     llm_timeout_s: int = 90
     # Optional: "low" / "minimal" makes thinking models (e.g. Gemini 3) answer much faster.
     llm_reasoning_effort: str = ""
+    # Use IPv4 only for LLM calls (fixes slow/failed connects on networks with broken IPv6).
+    llm_force_ipv4: bool = False
     max_rows: int = 200            # rows returned to the browser
     statement_timeout_ms: int = 3000
     max_attempts: int = 2          # first try + one self-repair
@@ -49,6 +51,7 @@ class Settings:
             llm_model=os.environ.get("LLM_MODEL", ""),
             llm_timeout_s=_int("LLM_TIMEOUT_S", 90),
             llm_reasoning_effort=os.environ.get("LLM_REASONING_EFFORT", "").strip(),
+            llm_force_ipv4=os.environ.get("LLM_FORCE_IPV4", "").strip().lower() in ("1", "true", "yes"),
             max_rows=_int("MAX_ROWS", 200),
             statement_timeout_ms=_int("STATEMENT_TIMEOUT_MS", 3000),
             max_attempts=_int("MAX_ATTEMPTS", 2),

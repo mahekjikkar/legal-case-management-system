@@ -96,7 +96,7 @@ def create_app(
                             sch = load_schema_context(conn)
                     client = llm or OpenAICompatibleClient(
                         settings.llm_base_url, settings.llm_api_key, settings.llm_model, settings.llm_timeout_s,
-                        settings.llm_reasoning_effort)
+                        settings.llm_reasoning_effort, settings.llm_force_ipv4)
                     run = runner or (lambda sql: run_query(
                         settings.database_url, sql, settings.max_rows, settings.statement_timeout_ms))
                     state["schema"] = sch

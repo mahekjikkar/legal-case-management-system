@@ -136,14 +136,18 @@ def parse_answer(text: str) -> LLMAnswer:
 
 class OpenAICompatibleClient:
     def __init__(self, base_url: str, api_key: str, model: str, timeout_s: int = 90,
-                 reasoning_effort: str = ""):
+                 reasoning_effort: str = "", force_ipv4: bool = False):
         if not (base_url and api_key and model):
             raise LLMError("LLM_BASE_URL, LLM_API_KEY and LLM_MODEL must all be set.")
         self._url = f"{base_url}/chat/completions"
         self._model = model
         self._reasoning_effort = reasoning_effort
+        # retries=2 re-tries failed CONNECTIONS only (never a request that was sent).
+        # local_address="0.0.0.0" binds to IPv4, skipping a broken IPv6 route.
+        transport = httpx.HTTPTransport(retries=2, local_address="0.0.0.0" if force_ipv4 else None)
         self._http = httpx.Client(
-            timeout=timeout_s,
+            transport=transport,
+            timeout=httpx.Timeout(timeout_s, connect=10),
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
         )
 
