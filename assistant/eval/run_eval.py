@@ -45,7 +45,8 @@ def main(pause_s: float = 4.0) -> int:
     s = Settings.from_env()
     with psycopg.connect(s.database_url) as conn:
         schema = load_schema_context(conn)
-    llm = OpenAICompatibleClient(s.llm_base_url, s.llm_api_key, s.llm_model, s.llm_timeout_s)
+    llm = OpenAICompatibleClient(s.llm_base_url, s.llm_api_key, s.llm_model, s.llm_timeout_s,
+                                 s.llm_reasoning_effort)
     runner = lambda sql: run_query(s.database_url, sql, 1000, s.statement_timeout_ms)  # noqa: E731
     assistant = QueryAssistant(llm, schema, runner, s.max_attempts)
 

@@ -135,11 +135,13 @@ def parse_answer(text: str) -> LLMAnswer:
 
 
 class OpenAICompatibleClient:
-    def __init__(self, base_url: str, api_key: str, model: str, timeout_s: int = 30):
+    def __init__(self, base_url: str, api_key: str, model: str, timeout_s: int = 90,
+                 reasoning_effort: str = ""):
         if not (base_url and api_key and model):
             raise LLMError("LLM_BASE_URL, LLM_API_KEY and LLM_MODEL must all be set.")
         self._url = f"{base_url}/chat/completions"
         self._model = model
+        self._reasoning_effort = reasoning_effort
         self._http = httpx.Client(
             timeout=timeout_s,
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
@@ -147,14 +149,19 @@ class OpenAICompatibleClient:
 
     def complete(self, messages: list[dict]) -> str:
         body = {"model": self._model, "messages": messages, "temperature": 0}
+        if self._reasoning_effort:      # limits "thinking" time on reasoning models
+            body["reasoning_effort"] = self._reasoning_effort
         try:
             r = self._http.post(self._url, json=body)
         except httpx.HTTPError as e:
             raise LLMError(f"Could not reach the LLM provider ({type(e).__name__}).") from None
         if r.status_code == 429:
             raise LLMError("The LLM provider's rate limit was reached. Try again in a minute.")
+        if r.status_code == 404:
+            raise LLMError("The LLM provider returned HTTP 404: check LLM_MODEL is a current model name.")
         if r.status_code >= 400:
-            raise LLMError(f"The LLM provider returned HTTP {r.status_code}.")
+            detail = r.text[:200].replace("\n", " ")
+            raise LLMError(f"The LLM provider returned HTTP {r.status_code}: {detail}")
         try:
             return r.json()["choices"][0]["message"]["content"] or ""
         except (KeyError, IndexError, TypeError, ValueError):

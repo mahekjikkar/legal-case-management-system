@@ -30,7 +30,9 @@ class Settings:
     llm_base_url: str
     llm_api_key: str
     llm_model: str
-    llm_timeout_s: int = 30
+    llm_timeout_s: int = 90
+    # Optional: "low" / "minimal" makes thinking models (e.g. Gemini 3) answer much faster.
+    llm_reasoning_effort: str = ""
     max_rows: int = 200            # rows returned to the browser
     statement_timeout_ms: int = 3000
     max_attempts: int = 2          # first try + one self-repair
@@ -45,7 +47,8 @@ class Settings:
             llm_base_url=os.environ.get("LLM_BASE_URL", "").rstrip("/"),
             llm_api_key=os.environ.get("LLM_API_KEY", ""),
             llm_model=os.environ.get("LLM_MODEL", ""),
-            llm_timeout_s=_int("LLM_TIMEOUT_S", 30),
+            llm_timeout_s=_int("LLM_TIMEOUT_S", 90),
+            llm_reasoning_effort=os.environ.get("LLM_REASONING_EFFORT", "").strip(),
             max_rows=_int("MAX_ROWS", 200),
             statement_timeout_ms=_int("STATEMENT_TIMEOUT_MS", 3000),
             max_attempts=_int("MAX_ATTEMPTS", 2),
